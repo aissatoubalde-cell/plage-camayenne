@@ -40,6 +40,11 @@ export default function Paiement() {
   const enLigne = choix === "sily";
   // Sans clés CinetPay, Orange Money reste actif en mode manuel : transfert vers notre numéro puis confirmation WhatsApp.
   const manual = choix === "om" && conf && !conf.cinetpay;
+  // Transfert Orange Money par code USSD (menu *144#) : 1 = transfert, 1 = vers un numéro Orange Guinée,
+  // puis le numéro de la plage (9 chiffres), le montant, et 1 pour confirmer. Le client valide avec son code secret.
+  const numeroPlage = site.orangeMoney.replace(/\D/g, "").replace(/^224(?=\d{9}$)/, "");
+  const codeUssd = Number.isInteger(amount) && amount >= MIN_GNF ? `*144*1*1*${numeroPlage}*${amount}*1#` : "";
+  const telephoneTactile = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
   useEffect(() => {
     if (sily) setMethod((m) => (m === "om" ? "sily" : m));
   }, [sily]);
@@ -158,26 +163,40 @@ export default function Paiement() {
                 </Field>
 
                 {manual && (
-                  <Field id="p-transaction" label="N° de transaction Orange Money" hint="Il figure dans le SMS de confirmation Orange Money reçu après l’envoi.">
-                    <input id="p-transaction" required autoComplete="off" spellCheck={false} placeholder="Ex. CI251110.1234.A12345" value={f.transaction} onChange={(e) => setF((s) => ({ ...s, transaction: e.target.value.replace(/\s+/g, "") }))} className={`${inputCls} tracking-[0.04em]`} />
-                  </Field>
+                  <div className="grid gap-3 border border-gold/40 bg-night p-4 text-[14px] text-sand-soft">
+                    <b className="text-sand">Comment payer par Orange Money</b>
+                    <ol className="grid list-decimal gap-3 pl-5">
+                      <li>
+                        Composez ce code depuis votre téléphone Orange Money : il envoie l’acompte au <b className="text-sand tabular-nums">{site.orangeMoney}</b> (Camayenne Plage).
+                        {codeUssd ? (
+                          <div className="mt-2.5 grid gap-2.5">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <code className="rounded-[2px] border border-dashed border-gold/60 px-3 py-2 break-all text-[17px] font-bold tracking-[0.03em] text-gold">{codeUssd}</code>
+                              <CopyButton text={codeUssd} label="Copier le code" />
+                            </div>
+                            {telephoneTactile && (
+                              <Button href={`tel:${encodeURIComponent(codeUssd)}`} className="w-fit">Payer {fmt(amount)} GNF avec Orange Money</Button>
+                            )}
+                            <small className="text-[13px]">
+                              {telephoneTactile ? "Le bouton ouvre l’application Téléphone avec le code déjà composé. " : "Composez-le sur votre téléphone. "}
+                              Validez avec votre code secret Orange Money, puis revenez sur cette page.
+                            </small>
+                          </div>
+                        ) : (
+                          <small className="mt-1.5 block text-[13px] text-gold">Indiquez d’abord le montant de l’acompte ci-dessus : votre code de paiement s’affichera ici.</small>
+                        )}
+                      </li>
+                      <li>Saisissez ci-dessous le numéro de transaction reçu par SMS, puis cliquez sur « Envoyer ma confirmation ».</li>
+                      <li>Notre équipe vérifie le paiement et vous confirme la réservation.</li>
+                    </ol>
+                    <small className="text-[13px]">Vous payez depuis l’étranger ? Faites un transfert international Orange Money vers le {site.orangeMoney} depuis votre application, puis saisissez le numéro de transaction ci-dessous.</small>
+                  </div>
                 )}
 
                 {manual && (
-                  <div className="grid gap-2 border border-gold/40 bg-night p-4 text-[14px] text-sand-soft">
-                    <b className="text-sand">Comment payer par Orange Money</b>
-                    <ol className="grid list-decimal gap-1 pl-5">
-                      <li>Envoyez le montant de l’acompte depuis votre application ou le menu Orange Money au numéro :</li>
-                    </ol>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="text-[20px] font-extrabold tracking-[0.02em] text-gold tabular-nums">{site.orangeMoney}</span>
-                      <CopyButton text={site.orangeMoney.replace(/\s/g, "")} />
-                    </div>
-                    <ol start={2} className="grid list-decimal gap-1 pl-5">
-                      <li>Remplissez ce formulaire avec le numéro de transaction du SMS, puis cliquez sur « Envoyer ma confirmation ».</li>
-                      <li>Notre équipe vérifie le paiement et vous confirme la réservation.</li>
-                    </ol>
-                  </div>
+                  <Field id="p-transaction" label="N° de transaction Orange Money" hint="Il figure dans le SMS de confirmation Orange Money reçu après l’envoi.">
+                    <input id="p-transaction" required autoComplete="off" spellCheck={false} placeholder="Ex. CI251110.1234.A12345" value={f.transaction} onChange={(e) => setF((s) => ({ ...s, transaction: e.target.value.replace(/\s+/g, "") }))} className={`${inputCls} tracking-[0.04em]`} />
+                  </Field>
                 )}
                 {state.kind === "manual-ok" && (
                   <Status kind="ok">
