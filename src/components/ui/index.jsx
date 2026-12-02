@@ -73,7 +73,7 @@ export const labelCls = "text-xs font-semibold tracking-[0.14em] uppercase text-
 
 export function Field({ id, label, hint, children }) {
   return (
-    <div className="grid min-w-0 gap-[7px]">
+    <div className="grid min-w-0 content-start gap-[7px]">
       <label htmlFor={id} className={labelCls}>{label}</label>
       {children}
       {hint ? <span className="text-[13.5px] text-sand-soft">{hint}</span> : null}

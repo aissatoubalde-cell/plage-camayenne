@@ -152,10 +152,10 @@ export default function Paiement() {
 
                 <div className="grid gap-3.5 md:grid-cols-2">
                   <Field id="p-nom" label="Nom et prénom"><input id="p-nom" autoComplete="name" required minLength={2} value={f.name} onChange={set("name")} className={inputCls} /></Field>
-                  <Field id="p-email" label="E-mail" hint="Votre reçu y est envoyé."><input id="p-email" type="email" autoComplete="email" required value={f.email} onChange={set("email")} className={inputCls} /></Field>
+                  <Field id="p-email" label="E-mail"><input id="p-email" type="email" autoComplete="email" required value={f.email} onChange={set("email")} className={inputCls} /></Field>
                 </div>
                 <div className="grid gap-3.5 md:grid-cols-2">
-                  <Field id="p-tel" label="Téléphone"><input id="p-tel" type="tel" inputMode="tel" autoComplete="tel" required={manual || enLigne} placeholder={enLigne ? "Numéro Orange Money ou MTN" : "Numéro Orange Money"} value={f.phone} onChange={set("phone")} className={inputCls} /></Field>
+                  <Field id="p-tel" label={manual ? "Votre numéro Orange Money" : "Téléphone"} hint={manual ? "Le numéro depuis lequel vous payez : il nous permet de retrouver votre paiement." : undefined}><input id="p-tel" type="tel" inputMode="tel" autoComplete="tel" required={manual || enLigne} placeholder={enLigne ? "Numéro Orange Money ou MTN" : "Numéro Orange Money"} value={f.phone} onChange={set("phone")} className={inputCls} /></Field>
                   <Field id="p-ref" label="Référence du devis"><input id="p-ref" placeholder="Indiquée sur votre devis" value={f.reference} onChange={set("reference")} className={inputCls} /></Field>
                 </div>
                 <Field id="p-montant" label="Montant de l’acompte (GNF)" hint={`Montant indiqué sur votre devis validé (minimum ${fmt(MIN_GNF)} GNF).`}>
@@ -183,7 +183,7 @@ export default function Paiement() {
                             </small>
                           </div>
                         ) : (
-                          <small className="mt-1.5 block text-[13px] text-gold">Indiquez d’abord le montant de l’acompte ci-dessus : votre code de paiement s’affichera ici.</small>
+                          <small className="mt-1.5 block text-[13px] text-gold">{amount > 0 ? `Le montant minimum de l’acompte est de ${fmt(MIN_GNF)} GNF : votre code de paiement s’affichera dès que le montant sera valide.` : "Indiquez d’abord le montant de l’acompte ci-dessus : votre code de paiement s’affichera ici."}</small>
                         )}
                       </li>
                       <li>Saisissez ci-dessous le numéro de transaction reçu par SMS, puis cliquez sur « Envoyer ma confirmation ».</li>
