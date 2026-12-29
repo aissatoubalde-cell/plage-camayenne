@@ -15,7 +15,7 @@ export const site = {
     tiktok: import.meta.env.VITE_TIKTOK_PAGE || "",
   },
   // Numéro qui reçoit les acomptes Orange Money quand CinetPay n’est pas configuré.
-  orangeMoney: import.meta.env.VITE_ORANGE_MONEY_NUMBER || "+224 620 613 554",
+  orangeMoney: import.meta.env.VITE_ORANGE_MONEY_NUMBER || "+224 624 945 594",
   web3formsKey: import.meta.env.VITE_WEB3FORMS_KEY || "",
   plausibleDomain: import.meta.env.VITE_PLAUSIBLE_DOMAIN || "",
   paymentApi: "/api",
